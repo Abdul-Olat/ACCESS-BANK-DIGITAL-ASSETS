@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Access app + Crypto — independent concept prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B2433;--i6:#5B6678;--i4:#8791A3;--i2:#C9D1DE;--i1:#E8ECF3;--i0:#F1F4FA;--br:#1E3A7A;--onbr:#fff;--brd:#1E3A7A;--brs:#E6ECFA;--g:#0E8A5F;--r:#C93B3B;--card:#fff;--bg:#F7F9FC;--tile:#EEF2FA;--acc:#1E3A7A;--grad:linear-gradient(135deg,#5B87E8 0%,#2F54A8 55%,#1E3A7A 100%)}
+html[data-theme=dark]{--ink:#F2F2F2;--i6:#B5B5B5;--i4:#8A8A8A;--i2:#444;--i1:#2C2C2C;--i0:#262626;--br:#C6D93F;--onbr:#141414;--brd:#C6D93F;--brs:#2A2E1A;--g:#4CD08F;--r:#FF7A7A;--card:#1C1C1C;--bg:#0F0F0F;--tile:#2A2A2A;--acc:#C6D93F;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.45 'Public Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.phone{position:relative;max-width:430px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.scr{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media(min-width:520px){body{background:#05070B;padding:16px}.phone{height:min(880px,calc(100dvh - 32px));border-radius:36px;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid var(--i1)}}
+.card{background:var(--card);border:1px solid var(--i1);border-radius:14px}
+.p{padding:20px}.stack>*+*{margin-top:16px}.row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}.f1{flex:1;min-width:0}
+.mut{color:var(--i6)}.sm{font-size:13px}.b{font-weight:600}.g{color:var(--g)}.r{color:var(--r)}.rt{text-align:right}.big{font-size:32px;font-weight:700}
+h1{font-size:20px;font-weight:600}h2{font-size:16px;font-weight:600}
+.btn{height:44px;padding:0 16px;border:0;border-radius:12px;font-weight:600;background:var(--br);color:var(--onbr);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.q{background:var(--i0);color:var(--ink)}.btn.o{background:var(--card);color:var(--ink);border:1px solid var(--i2)}
+.btn.s{height:36px;padding:0 12px;font-size:13px}.w{width:100%}
+label{display:block;font-size:14px;font-weight:500;color:var(--i6)}
+input,select,textarea{width:100%;height:44px;padding:0 12px;border:1px solid var(--i2);border-radius:12px;background:var(--card);margin-top:4px;color:var(--ink)}
+textarea{height:96px;padding:10px 12px;resize:vertical}
+.lst>*{border-top:1px solid var(--i1)}.lst>:first-child{border-top:0}
+.li{display:flex;align-items:center;gap:12px;padding:14px 20px;color:inherit;text-decoration:none;background:none;border:0;border-top:1px solid var(--i1);width:100%;text-align:left;cursor:pointer}
+a.li:hover,button.li:hover{background:var(--i0)}
+.ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:11px;flex:none}
+.tag{font-size:12px;font-weight:500;color:var(--i6);background:var(--i0);border:1px solid var(--i1);border-radius:99px;padding:2px 8px}
+.bar{height:6px;border-radius:9px;background:var(--i1);margin-top:8px}.bar i{display:block;height:100%;border-radius:9px}
+dl>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--i1);font-size:14px}dl>div:first-child{border-top:0}dt{color:var(--i6)}dd{font-weight:600;text-align:right;word-break:break-all}
+.sw{width:44px;height:24px;border-radius:99px;padding:2px;border:0;background:var(--i2);cursor:pointer;flex:none}.sw i{display:block;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true]{background:var(--br)}.sw[aria-checked=true] i{transform:translateX(20px)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:12px;margin-top:20px}
+.act{height:56px;border-radius:12px;background:var(--i0);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:inherit;text-decoration:none}.act:hover{background:var(--brs)}
+code{font-family:ui-monospace,Menlo,monospace}
+.dot{width:8px;height:8px;border-radius:9px;border:0;padding:0;background:var(--i2);cursor:pointer}.dot[aria-current=true]{background:var(--br);width:22px}
+.disc{font-size:12px;color:var(--i6);margin-top:32px}
+/* app chrome */
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--i1);padding-bottom:env(safe-area-inset-bottom)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 8px;font-size:12px;color:var(--i4);text-decoration:none}.tab.on{color:var(--acc);font-weight:700}
+.appbar{flex:none;display:flex;align-items:center;gap:8px;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:var(--grad);color:#fff}
+.appbar h1{font-size:17px}.bk{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}.bk[hidden]{display:none}
+.sub h1{display:none}.body{padding:16px 16px 32px}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 20px) 16px 8px}.hd .gr{font-size:20px;line-height:1.25}
+.logo{display:inline-flex;align-items:center;gap:6px;font-size:24px;font-style:italic;color:var(--ink)}.logo b{font-weight:700;letter-spacing:-.5px}
+.sect{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 10px;font-weight:700;font-size:17px}.sect a{color:var(--acc);font-weight:500;font-size:15px;text-decoration:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;margin:0 6px;background:var(--card);border-radius:14px}
+.tile{aspect-ratio:1/1.08;background:var(--tile);border:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:11.5px;text-align:center;padding:4px;color:var(--ink);text-decoration:none;cursor:pointer;line-height:1.2}
+.tile svg{color:var(--acc)}.tile:hover{filter:brightness(1.06)}
+.carw{position:relative;margin:0 16px}.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.car::-webkit-scrollbar{display:none}.car>*{flex:none;width:100%;scroll-snap-align:center}
+.bn{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:170px;border-radius:14px;padding:18px;color:#fff;text-decoration:none}.bn b{font-size:20px;line-height:1.2}.bn span{font-size:13px;opacity:.92}.bn em{font-style:normal;font-weight:700;font-size:13px;margin-top:4px}
+.pill{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;font-size:12px;padding:2px 10px}
+.mh{background:var(--grad);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 16px 20px;border-radius:0 0 18px 18px}
+.mh .lb{font-size:13px;letter-spacing:.5px;text-transform:uppercase;opacity:.9}.sl>*{text-align:center;padding:14px 0}.sl .v{font-size:28px;font-weight:700}
+.dots{display:flex;justify-content:center;gap:6px;margin:4px 0 16px}.dots i{width:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.4)}.dots i[aria-current=true]{background:#fff;width:22px}
+.mb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mb a{background:rgba(255,255,255,.16);border-radius:10px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:13px}
+.mr{display:flex;align-items:center;justify-content:space-between;padding:18px 16px;border-bottom:1px solid var(--i1);color:var(--ink);text-decoration:none;background:var(--card)}
+.chev{width:36px;height:36px;border-radius:50%;background:var(--brs);display:grid;place-items:center;color:var(--acc);flex:none}
+.pt{font-size:22px;font-weight:700;padding:calc(env(safe-area-inset-top) + 20px) 16px 8px}
+.pr{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--card);border:0;border-bottom:1px solid var(--i1);width:100%;color:var(--ink);text-decoration:none;text-align:left;font-size:16px;cursor:pointer}
+.sq{width:40px;height:40px;border-radius:8px;background:var(--brs);display:grid;place-items:center;color:var(--acc);flex:none}
+.sec{padding:14px 16px 8px;font-size:14px;color:var(--i6);font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--i0);border-radius:10px;padding:4px;margin:0 16px 16px}.seg.two{grid-template-columns:repeat(2,1fr);margin:0}
+.seg button{border:0;background:none;height:38px;border-radius:8px;font-weight:600;color:var(--i6);cursor:pointer}.seg button[aria-pressed=true]{background:var(--br);color:var(--onbr)}
+.av{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:24px;font-weight:700;margin:16px auto 8px}
+.lnk{background:none;border:0;color:#fff;font-weight:600;cursor:pointer;text-decoration:underline;margin-top:4px}
+.vf{position:relative;aspect-ratio:1;background:#0b0f18;border-radius:18px;overflow:hidden}.vf b{position:absolute;width:34px;height:34px;border:4px solid var(--acc)}
+.vf .c1{top:14px;left:14px;border-right:0;border-bottom:0}.vf .c2{top:14px;right:14px;border-left:0;border-bottom:0}.vf .c3{bottom:14px;left:14px;border-right:0;border-top:0}.vf .c4{bottom:14px;right:14px;border-left:0;border-top:0}
+.vf .ln{position:absolute;left:12%;right:12%;height:2px;background:var(--acc);animation:sc 2.4s ease-in-out infinite}@keyframes sc{0%,100%{top:12%}50%{top:86%}}
+.login .top{background:var(--grad);color:#fff;padding:calc(env(safe-area-inset-top) + 40px) 24px 36px;border-radius:0 0 24px 24px}.login .top .logo{color:#fff;font-size:30px}
+.login .in{padding:28px 24px}
+details{border-bottom:1px solid var(--i1);padding:14px 0}summary{font-weight:600;cursor:pointer}details p{margin-top:8px;font-size:14px;color:var(--i6)}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14px;text-align:center;z-index:9}
+.wel{min-height:100%;display:grid;place-items:center}.wr{padding:32px 24px;display:flex;flex-direction:column;gap:16px;width:100%}
+@media print{.appbar,.tabs,.noprint{display:none!important}html[data-theme]{--ink:#0C2340;--i6:#3B5573;--i4:#6B7F96;--i2:#C9D2DD;--i1:#E4E9EF;--i0:#fff;--card:#fff;--bg:#fff;--g:#0E8A5F;--r:#C93B3B}.phone{height:auto;overflow:visible;border:0;box-shadow:none}.scr{overflow:visible}body{padding:0;background:#fff}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const ASSETS=[{id:'BTC',name:'Bitcoin',d:8,usd:95000,c:'#F7931A'},{id:'ETH',name:'Ethereum',d:6,usd:3400,c:'#627EEA'},{id:'USDT',name:'Tether',d:2,usd:1,c:'#26A17B'},{id:'TRX',name:'TRON',d:2,usd:.25,c:'#C93B3B'}];
+const USD=1550,FEE={buy:.01,sell:.01,swap:.005},MIN=1000,DEMO_PIN='1234';
+const DISC='Independent concept prototype — not an official Access Bank product. All balances, prices and transactions are simulated.';
+const th=()=>S.theme==='dark'||S.theme==='light'?S.theme:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+const A=id=>ASSETS.find(a=>a.id===id),$=s=>document.querySelector(s);
+const fx=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const ngn=n=>'₦'+fx(n),usd=n=>'$'+fx(n),fq=(n,d)=>n.toLocaleString('en-US',{maximumFractionDigits:d});
+const pc=n=>(n>=0?'+':'')+n.toFixed(2)+'%',flo=(n,d)=>Math.floor(n*10**d)/10**d;
+const when=t=>new Date(t).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'});
+const ic=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const NAV=[['home','Home','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['portfolio','Portfolio','<path d="M12 3v9h9a9 9 0 11-9-9z"/>'],['market','Market','<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'],['history','History','<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>'],['security','Security','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>']];
+
+/* ---------- State (persisted) ---------- */
+const KEY='acx-concept-single-v1';
+const base=()=>Object.fromEntries(ASSETS.map(a=>[a.id,a.usd*USD]));
+const seed=()=>({authed:false,onboarded:false,theme:'',set:{bio:1,auto:0,bioTx:0,limit:5e6},bene:[],ngn:2500000,h:{BTC:.012,ETH:.35,USDT:420,TRX:3500},p:base(),o:base(),tx:[]});
+let S;try{S={...seed(),...JSON.parse(localStorage.getItem(KEY))}}catch(e){S=seed()}
+S.authed=!!(S.set.auto&&S.authed); // login screen at start unless Auto Login is on
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- Engine ---------- */
+const NF={BTC:.0001,ETH:.002,USDT:1,TRX:2},WLIM=5e5;
+const addrOf=id=>{let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0),11),o='';for(let i=0;i<30;i++){s=(s*1664525+1013904223)%4294967296;o+='abcdefghjkmnpqrstuvwxyz23456789'[s%31]}return({BTC:'bc1q',ETH:'0x',USDT:'T',TRX:'T'})[id]+o};
+function quote(o){
+  if(o.t==='buy'){const fee=o.ngn*FEE.buy;return{fee,rate:S.p[o.a],val:o.ngn,qty:flo((o.ngn-fee)/S.p[o.a],A(o.a).d),delta:-o.ngn}}
+  if(o.t==='sell'){const v=o.qty*S.p[o.a],fee=v*FEE.sell;return{fee,rate:S.p[o.a],val:v,qty:o.qty,delta:v-fee}}
+  if(o.t==='deposit'){const p=S.p[o.a];return{fee:0,rate:p,val:o.qty*p,qty:o.qty,delta:0}}
+  if(o.t==='withdraw'){const p=S.p[o.a],nf=NF[o.a];return{fee:nf*p,nf,rate:p,val:o.qty*p,qty:o.qty,delta:0}}
+  const v=o.qty*S.p[o.from],fee=v*FEE.swap;return{fee,rate:S.p[o.from]/S.p[o.to],val:v,qty:o.qty,toQty:flo((v-fee)/S.p[o.to],A(o.to).d),delta:0}
+}
+function validate0(o){
+  if(o.t==='buy'){if(!(o.ngn>=MIN))return`Enter at least ₦${MIN.toLocaleString()}.`;if(o.ngn>S.ngn)return'Your naira balance is too low for this purchase.';return quote(o).qty>0?'':'Amount is too small to buy any of this asset.'}
+  if(o.t==='deposit')return!(o.qty>0)?'Enter an amount.':o.qty*S.p[o.a]>1e10?'Amount is too large for the demo.':'';
+  if(o.t==='withdraw'){if(!/^[A-Za-z0-9]{20,64}$/.test(o.addr||''))return'Enter a valid wallet address (20–64 letters and numbers).';if(!(o.qty>0))return'Enter an amount.';const need=o.qty+NF[o.a];if(need>S.h[o.a]+1e-12)return`You need ${fq(need,A(o.a).d)} ${o.a} including the network fee, but hold ${fq(S.h[o.a],A(o.a).d)}.`;return''}
+  const id=o.t==='sell'?o.a:o.from;
+  if(o.t==='swap'&&o.from===o.to)return'Choose two different assets.';
+  if(!(o.qty>0))return'Enter an amount.';
+  if(o.qty>S.h[id])return`You only hold ${fq(S.h[id],A(id).d)} ${id}.`;
+  if(o.t==='swap'&&!(quote(o).toQty>0))return'Amount is too small to swap.';
+  return'';
+}
+const dayUsed=()=>{const d=new Date();d.setHours(0,0,0,0);return S.tx.filter(t=>t.ts>=d.getTime()&&t.type!=='deposit').reduce((a,t)=>a+t.val,0)};
+const lim=o=>{if(o.t==='deposit')return'';const v=quote(o).val;return dayUsed()+v>S.set.limit?`This would exceed your daily crypto limit of ${ngn(S.set.limit)}. Used today: ${ngn(dayUsed())}.`:''};
+const validate=o=>validate0(o)||lim(o);
+function exec(o){
+  const e=validate(o);if(e)return{e};
+  const k=quote(o),ts=Date.now();
+  const tx={ref:'ACX-'+new Date(ts).toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,7).toUpperCase(),type:o.t,ts,status:'Completed',a:o.t==='swap'?o.from:o.a,qty:o.t==='buy'?k.qty:o.qty,to:o.to,toQty:k.toQty,addr:o.addr,val:k.val,rate:k.rate,fee:k.fee};
+  if(o.t==='buy')S.h[o.a]+=k.qty;else if(o.t==='sell')S.h[o.a]=Math.max(0,S.h[o.a]-o.qty);else if(o.t==='deposit')S.h[o.a]+=o.qty;else if(o.t==='withdraw')S.h[o.a]=Math.max(0,S.h[o.a]-o.qty-k.nf);else{S.h[o.from]=Math.max(0,S.h[o.from]-o.qty);S.h[o.to]+=k.toQty}
+  S.ngn+=k.delta;S.tx.unshift(tx);save();return{tx};
+}
+const pv=(p=S.p)=>ASSETS.reduce((s,a)=>s+S.h[a.id]*p[a.id],0);
+const chg=id=>(S.p[id]-S.o[id])/S.o[id]*100;
+const chgH=v=>`<span class="${v>=0?'g':'r'} sm b">${pc(v)}</span>`;
+const icon=(id,s=36)=>`<span class="ic" aria-hidden="true" style="width:${s}px;height:${s}px;background:${A(id).c}">${id}</span>`;
+
+/* ---------- Simulated chart ---------- */
+function series(id,cur,n=30){let s=[...id].reduce((a,c)=>a*31+c.charCodeAt(0),7);const r=()=>((s=(s*1664525+1013904223)%4294967296)/4294967296)-.5;const w=[1];for(let i=1;i<n;i++)w.push(w[i-1]*(1+r()*(id==='USDT'?.002:.05)));const k=cur/w[n-1];return w.map(v=>v*k)}
+function spark(d,w=72,h=28,sw=1.75,fluid=false){const mn=Math.min(...d),mx=Math.max(...d),r=mx-mn||1;const pts=d.map((v,i)=>`${i/(d.length-1)*w},${h-2-(v-mn)/r*(h-4)}`).join(' ');const up=d[d.length-1]>=d[0];
+  return`<svg ${fluid?'style="width:100%;height:auto"':`width="${w}" height="${h}"`} viewBox="0 0 ${w} ${h}" role="img" aria-label="${up?'Trending up':'Trending down'}"><polyline points="${pts}" fill="none" stroke="${up?'#0E8A5F':'#C93B3B'}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+
+/* ---------- Views ---------- */
+const sim='<span class="tag">Simulated</span>';
+/* ---------- Access app screens ---------- */
+const LOGO='<span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z"/><path d="M12 6.5l5.5 5.5-5.5 5.5L6.5 12z"/></svg><b>access</b></span>';
+const icb=(d,s=26)=>ic(d).replace('width="20" height="20"',`width="${s}" height="${s}"`);
+const IC={crypto:'<circle cx="12" cy="12" r="9"/><path d="M9.5 7.5v9M9.5 8h3.5a2 2 0 010 4H9.5m0 0h4a2 2 0 010 4h-4"/>',buy:'<path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/>',sell:'<path d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14"/>',swap:'<path d="M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4m4 4H7"/>',deposit:'<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>',withdraw:'<path d="M12 15V3m0 0L8 7m4-4l4 4M4 17v3h16v-3"/>',portfolio:'<path d="M12 3v9h9a9 9 0 11-9-9z"/>',market:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',history:'<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2"/>',security:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',home:'<path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/>',menu:'<path d="M12 3l9 9-9 9-9-9zM12 8l4 4-4 4-4-4z"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3M20 14v6h-3"/>',support:'<path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v5H4zM17 14h3v5h-3zM20 19c0 1.5-2 2-5 2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',face:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M9 10v1M15 10v1M9 15c1.5 1.5 4.5 1.5 6 0"/>',finger:'<path d="M12 4a7 7 0 00-7 7v2M12 8a3 3 0 00-3 3v3a6 6 0 01-1 3M12 11v4a8 8 0 01-1.5 4.5M16 11v1a10 10 0 01-1 4.5M19 12v-1a7 7 0 00-2-5"/>',card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',book:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',logout:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',replay:'<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5"/>'};
+const chev=`<span class="chev">${ic('<path d="M9 6l6 6-6 6"/>')}</span>`;
+const disc=()=>`<p class="disc" style="padding:0 16px 24px;margin:0">${DISC}</p>`;
+const toast=m=>{try{const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;($('.phone')||document.body).appendChild(d);setTimeout(()=>d.remove(),2200)}catch(e){}};
+
+function welcome(){const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+return`<div class="phone"><div class="scr login"><div class="top">${LOGO}<h1 style="font-size:24px;margin-top:28px">${g}, Demo Customer</h1><p style="opacity:.9;margin-top:4px">Sign in to the crypto concept.</p></div>
+<div class="in"><form data-form="login" class="stack"><div><label for="pin">Demo PIN (1234)</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><p id="perr" role="alert" class="r sm" style="margin-top:4px"></p></div>
+<button class="btn w" id="go">Sign in to demo</button>${S.set.bio?'<button type="button" class="btn o w" data-a="bio" id="bio">Use biometric (simulated)</button>':''}</form><p class="disc">${DISC}</p></div></div></div>`}
+
+const tabbar=()=>`<nav class="tabs" aria-label="Main">${[['home','Home'],['menu','Menu'],['scan','Scan'],['support','Support'],['profile','Profile']].map(t=>`<a class="tab ${R===t[0]?'on':''}" href="#/${t[0]}" ${R===t[0]?'aria-current="page"':''}>${icb(IC[{home:'home',menu:'menu',scan:'qr',support:'support',profile:'user'}[t[0]]],22)}${t[1]}</a>`).join('')}</nav>`;
+
+const BN=[['Buy Bitcoin with your naira','Fund your wallet and buy in a few taps.','#/buy/BTC','Buy now','linear-gradient(135deg,#27478F,#5B87E8)'],['Swap between assets','BTC, ETH, USDT and TRX at simulated rates.','#/swap','Try a swap','linear-gradient(135deg,#0E6B55,#35B58A)'],['Protected by design','See the safeguards proposed for crypto in your app.','#/security','View safeguards','linear-gradient(135deg,#3A2A6B,#7B5BD6)']];
+function homeV(){const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+const T=[['crypto','Crypto Wallet','#/crypto'],['buy','Buy Crypto','#/buy'],['sell','Sell Crypto','#/sell'],['swap','Swap','#/swap'],['deposit','Deposit','#/deposit'],['withdraw','Withdraw','#/withdraw'],['portfolio','Portfolio','#/portfolio'],['market','Market','#/market'],['history','Transaction History','#/history'],['security','Crypto Security','#/security'],['scan','Scan to Send','#/scan']];
+return`<div class="hd"><div class="gr">${g},<br><b>Demo Customer</b></div>${LOGO}</div>
+<div class="sect"><span>My favorites</span><a href="#/menu">More Options</a></div>
+<div class="tiles">${T.map(t=>`<a class="tile" href="${t[2]}">${icb(IC[t[0]])}<span>${t[1]}</span></a>`).join('')}<button class="tile" data-a="addngn">${icb(IC.add)}<span>Add Demo Naira</span></button></div>
+<div class="sect"><span>Featured</span><a href="#/crypto">More</a></div>
+<div class="carw"><div class="car">${BN.map(b=>`<a class="bn" href="${b[2]}" style="background:${b[4]}"><b>${b[0]}</b><span>${b[1]}</span><em>${b[3]} →</em></a>`).join('')}</div><span class="pill" data-ci="n">1/${BN.length}</span></div><div style="height:24px"></div>${disc()}`}
+
+function menuV(){const c=pv(),sl=[['Available balance',ngn(S.ngn)],['Crypto portfolio',ngn(c)],['Total value',ngn(S.ngn+c)]];
+const rows=[['#/crypto','Crypto Wallet'],['#/buy','Buy & Sell Crypto'],['#/swap','Swap Crypto'],['#/deposit','Deposit & Withdraw'],['#/market','Market Insights'],['#/security','Security Centre'],['#/limits','Transaction Limits']];
+return`<div class="mh"><div class="lb">Demo savings account</div><div class="car sl">${sl.map(x=>`<div><div class="lb">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('')}</div><div class="dots">${sl.map((_,i)=>`<i data-ci="${i}" aria-current="${i===0}"></i>`).join('')}</div>
+<div class="mb"><a href="#/portfolio">${icb(IC.portfolio,22)}Assets</a><a href="#/beneficiaries">${icb(IC.user,22)}Beneficiaries</a><a href="#/history">${icb(IC.history,22)}Transactions</a></div></div>
+<div style="margin-top:8px">${rows.map(r=>`<a class="mr" href="${r[0]}"><span>${r[1]}</span>${chev}</a>`).join('')}</div>${disc()}`}
+
+function qr(seed){const n=25;let s=[...seed].reduce((a,c)=>a*31+c.charCodeAt(0),5),r='';const inF=(x,y)=>(x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8);
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){s=(s*1664525+1013904223)%4294967296;if(!inF(x,y)&&s%100<48)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+const fp=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" style="fill:var(--card)"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+return`<svg viewBox="-1 -1 27 27" width="220" height="220" role="img" aria-label="Illustrative QR code, not scannable" style="fill:var(--ink);background:var(--card);border-radius:12px;padding:6px">${r}${fp(0,0)}${fp(n-7,0)}${fp(0,n-7)}</svg>`}
+function scanV(){const seg=`<div class="seg two" role="group" aria-label="Mode"><button aria-pressed="${SC==='scan'}" data-a="sm" data-v="scan">Scan</button><button aria-pressed="${SC==='qr'}" data-a="sm" data-v="qr">My QR</button></div>`;
+const body=SC==='scan'?`<div class="vf" role="img" aria-label="Simulated camera view"><i class="ln"></i><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b></div><p class="sm mut" style="text-align:center">Point at a wallet QR code to send crypto. This is a simulation and no camera is used.</p><button class="btn w" data-a="srun">Simulate a scan</button>`
+:`<div style="text-align:center">${qr(addrOf(QA))}</div><div><label for="qa">Receive asset</label><select id="qa" data-s="qa">${opts(QA)}</select></div><div class="row"><code style="flex:1;min-width:0;word-break:break-all;font-size:13px;background:var(--i0);padding:10px;border-radius:10px">${addrOf(QA)}</code><button class="btn o s" data-a="copy" data-v="${addrOf(QA)}">Copy</button></div><p class="sm mut">Illustrative QR and demo address. Not a real wallet.</p>`;
+return`<h1 class="pt">Scan</h1><div class="stack" style="padding:8px 16px 24px">${seg}${body}</div>${disc()}`}
+
+const FAQ=[['Is this a real Access Bank service?','No. This is an independent concept prototype showing how crypto could work inside a bank app. It is not an official Access Bank product.'],['Are prices and balances real?','No. Prices drift randomly and every balance and transaction is simulated. Nothing touches a bank account or blockchain.'],['How are fees worked out?','Buy and sell carry 1%, swaps 0.5%, and withdrawals a fixed network fee per asset. Deposits are free.'],['How do limits work?','A daily limit applies to buy, sell, swap and withdraw. Change it in Profile under Transaction Limits.'],['How do I start over?','Open Crypto Security Centre and choose Reset demo data.']];
+function supportV(){return`<h1 class="pt">Support</h1><div style="padding:0 16px 24px"><div class="card p" style="padding-top:4px;padding-bottom:4px">${FAQ.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div>
+<div class="card p stack" style="margin-top:16px"><h2>Message support (demo)</h2>${SUPM?`<p role="status" class="g sm">Message sent. Your reference is ${SUPM}. No one will actually reply.</p><button class="btn o" data-a="sup2">Send another</button>`:`<div><label for="smsg">Your message</label><textarea id="smsg" placeholder="How can we help?"></textarea><p id="serr" role="alert" class="r sm" style="margin-top:4px"></p></div><button class="btn w" data-a="sup">Send message</button>`}</div></div>${disc()}`}
+
+function profileV(){const s=S.set,cur=S.theme||'system';
+const tg=(k,l,i)=>`<div class="pr"><span class="sq">${ic(IC[i])}</span><span class="f1">${l}</span><button class="sw" role="switch" aria-label="${l}" aria-checked="${!!s[k]}" data-a="tgs" data-v="${k}"><i></i></button></div>`;
+const ln=(h,l,i)=>`<a class="pr" href="${h}"><span class="sq">${ic(IC[i])}</span><span class="f1">${l}</span>${chev}</a>`;
+const bt=(a,l,i)=>`<button class="pr" data-a="${a}"><span class="sq">${ic(IC[i])}</span><span class="f1">${l}</span>${chev}</button>`;
+return`<div class="mh" style="text-align:center"><div class="b">Profile</div><div class="av" aria-hidden="true">DC</div><div class="b">Demo Customer</div><button class="lnk" data-a="showd">${SHOWD?'Hide':'Show'} details</button>${SHOWD?'<div class="sm" style="margin-top:8px;opacity:.9">Demo savings ••••0000 · Wallet ID ACX-DEMO-0001<br>Not a real account</div>':''}</div>
+<div class="sec">Privacy and Security</div>${ln('#/security','Crypto Security Centre','security')}${ln('#/beneficiaries','Saved Wallet Addresses','book')}${tg('bio','Biometric Login','face')}${tg('auto','Auto Login on app start','lock')}${tg('bioTx','Biometric Transactions','finger')}
+<div class="sec">Limits</div>${ln('#/limits','Transaction Limits','card')}
+<div class="sec">Appearance</div><div class="seg" role="group" aria-label="Appearance">${[['dark','Dark'],['light','Light'],['system','System default']].map(t=>`<button aria-pressed="${cur===t[0]}" data-a="thm" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
+<div class="sec">Demo</div>${bt('replay','Replay intro','replay')}${bt('logout','Sign out','logout')}${disc()}`}
+
+function limitsV(){const u=dayUsed(),l=S.set.limit;
+return`<div class="stack"><div class="card p"><div class="sm mut">Daily crypto limit</div><div class="big" style="font-size:26px">${ngn(l)}</div><div class="bar" role="img" aria-label="Limit used"><i style="width:${Math.min(100,u/l*100)}%;background:var(--acc)"></i></div><p class="sm mut" style="margin-top:8px">Used today ${ngn(u)} · Remaining ${ngn(Math.max(0,l-u))}</p></div>
+<div class="card p stack"><div><label for="lim">New daily limit (₦)</label><input id="lim" inputmode="numeric" value="${l}"></div><p id="lerr" role="alert" class="r sm"></p><button class="btn w" data-a="savelimit">Save limit</button></div><p class="sm mut">Applies to buy, sell, swap and withdraw. Between ₦10,000 and ₦1,000,000,000. Demo only.</p></div>`}
+
+function beneV(){return`<div class="stack"><div class="card">${S.bene.length?`<div class="lst">${S.bene.map((b,i)=>`<div class="li" style="cursor:default"><div class="f1"><div class="b">${b.name} <span class="tag">${b.asset}</span></div><div class="sm mut">${short(b.addr)}</div></div><button class="btn q s" data-a="rmbene" data-v="${i}">Remove</button></div>`).join('')}</div>`:'<p class="sm mut" style="padding:24px 20px;text-align:center">No saved addresses yet. Add one below to reuse it when withdrawing.</p>'}</div>
+<div class="card p stack"><h2>Add an address</h2><div><label for="bn">Name</label><input id="bn" maxlength="24" autocomplete="off" placeholder="e.g. My cold wallet"></div><div><label for="bs">Asset</label><select id="bs">${opts('BTC')}</select></div><div><label for="ba">Wallet address</label><input id="ba" autocomplete="off" spellcheck="false" placeholder="Paste a wallet address"></div><p id="be" role="alert" class="r sm"></p><button class="btn w" data-a="addbene">Save address</button></div></div>`}
+
+function hub(){const t=pv(),s=pv(S.o),d=s?(t-s)/s*100:0;
+const act=[['buy','Buy','<path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/>'],['sell','Sell','<path d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14"/>'],['swap','Swap','<path d="M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4m4 4H7"/>'],['deposit','Deposit','<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>'],['withdraw','Withdraw','<path d="M12 15V3m0 0L8 7m4-4l4 4M4 17v3h16v-3"/>'],['history','History','<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2"/>']];
+return`<div class="stack"><div class="card p"><div class="row sp"><span class="mut sm">Crypto portfolio</span>${sim}</div><p class="big" style="margin-top:4px">${ngn(t)}</p><p class="sm mut">${usd(t/USD)} · today ${chgH(d)}</p>
+<div class="acts">${act.map(a=>`<a class="act" href="#/${a[0]}">${ic(a[2])}${a[1]}</a>`).join('')}</div></div>
+<div class="card"><h2 style="padding:16px 20px 12px">Your assets</h2><div class="lst">${ASSETS.map(a=>`<a class="li" href="#/asset/${a.id}">${icon(a.id)}<div class="f1"><div class="b">${a.name}</div><div class="sm mut">${fq(S.h[a.id],a.d)} ${a.id}</div></div><div class="rt"><div class="b">${ngn(S.h[a.id]*S.p[a.id])}</div>${chgH(chg(a.id))}</div></a>`).join('')}</div></div>
+<div class="card"><div class="row sp" style="padding:16px 20px 12px"><h2>Recent activity</h2><a href="#/history" class="sm b" style="color:var(--brd)">View all</a></div>${S.tx.length?`<div class="lst">${S.tx.slice(0,5).map(t=>`<div class="li sm" style="cursor:default"><span class="f1">${txTitle(t)}</span><span class="mut">${when(t.ts)}</span></div>`).join('')}</div>`:'<p class="sm mut" style="padding:8px 20px 24px">No transactions yet. Buy your first asset to see it here.</p>'}</div></div>`}
+const txTitle=t=>({swap:`Swap ${t.a} → ${t.to}`,buy:`Bought ${t.a}`,sell:`Sold ${t.a}`,deposit:`Deposited ${t.a}`,withdraw:`Withdrew ${t.a}`})[t.type];
+
+function portfolio(){const t=pv();return`<div class="stack"><div class="row sp"><h1>Portfolio</h1>${sim}</div><p class="big">${ngn(t)}</p><div class="card lst">${ASSETS.map(a=>{const v=S.h[a.id]*S.p[a.id],sh=t?v/t*100:0;
+return`<a class="li" href="#/asset/${a.id}">${icon(a.id)}<div class="f1"><div class="b">${a.name} <span style="color:var(--i4);font-weight:400">${a.id}</span></div><div class="sm mut">${fq(S.h[a.id],a.d)} · ${ngn(S.p[a.id])}</div><div class="bar" role="img" aria-label="${sh.toFixed(1)} percent of portfolio"><i style="width:${sh}%;background:${a.c}"></i></div></div><div class="rt"><div class="b">${ngn(v)}</div><div class="sm mut">${sh.toFixed(1)}%</div>${chgH(chg(a.id))}</div></a>`}).join('')}</div></div>`}
+
+function asset(id){const a=A(id);if(!a)return`<div class="card p">Asset not found. <a href="#/portfolio" style="color:var(--brd)">Back to portfolio</a></div>`;
+const mine=S.tx.filter(t=>t.a===id||t.to===id);
+return`<div class="stack"><div class="row">${icon(id,44)}<div class="f1"><h1>${a.name}</h1><div class="sm mut">${id}</div></div>${sim}</div>
+<div class="card p"><div class="sm mut">Market price</div><div class="big" style="font-size:26px">${ngn(S.p[id])} ${chgH(chg(id))}</div><div style="margin-top:16px">${spark(series(id,S.p[id],40),560,140,2.25,true)}</div><p class="sm mut">Simulated 30-day trend</p></div>
+<div class="card p" style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div><div class="sm mut">Balance</div><div class="b">${fq(S.h[id],a.d)} ${id}</div></div><div><div class="sm mut">Value</div><div class="b">${ngn(S.h[id]*S.p[id])}</div></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><a class="btn" href="#/buy/${id}">Buy ${id}</a><a class="btn q" href="#/sell/${id}">Sell ${id}</a></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><a class="btn o" href="#/deposit/${id}">Deposit</a><a class="btn o" href="#/withdraw/${id}">Withdraw</a></div>
+<div class="card"><h2 style="padding:16px 20px 12px">${id} activity</h2>${mine.length?`<div class="lst">${mine.map(t=>`<div class="li sm" style="cursor:default"><span class="f1">${txTitle(t)}</span><span class="mut">${when(t.ts)}</span></div>`).join('')}</div>`:`<p class="sm mut" style="padding:8px 20px 24px">No ${id} transactions yet.</p>`}</div></div>`}
+
+function market(){return`<div class="stack"><div class="row sp"><h1>Market</h1>${sim}</div><p class="sm mut">Demonstration prices only. They are not live market data.</p><div class="card lst">${ASSETS.map(a=>{const c=chg(a.id);
+return`<a class="li" href="#/asset/${a.id}">${icon(a.id)}<div class="f1"><div class="b">${a.name}</div><div class="sm mut">${c>=0?'▲ Rising':'▼ Falling'}</div></div>${spark(series(a.id,S.p[a.id]))}<div class="rt" style="width:112px"><div class="b">${ngn(S.p[a.id])}</div>${chgH(c)}</div></a>`}).join('')}</div></div>`}
+
+function receipt(t){const a=A(t.a),b=t.to?A(t.to):null;
+const rows=[['Type',{buy:'Buy',sell:'Sell',swap:'Swap',deposit:'Deposit',withdraw:'Withdrawal'}[t.type]],['Asset',b?`${a.id} → ${b.id}`:`${a.name} (${a.id})`],[b?'Amount sent':'Amount',`${fq(t.qty,a.d)} ${a.id}`],...(b?[['Amount received',`${fq(t.toQty,b.d)} ${b.id}`]]:[]),['Naira equivalent',ngn(t.val)],['Exchange rate',b?`1 ${a.id} = ${fq(t.rate,b.d)} ${b.id}`:`1 ${a.id} = ${ngn(t.rate)}`],[t.type==='withdraw'?'Network fee':'Fee',ngn(t.fee)],...(t.addr?[['Wallet address',t.addr]]:[]),['Date and time',when(t.ts)],['Reference',t.ref],['Status',t.status]];
+return`<div class="card p"><div class="b g">✓ Transaction complete</div><dl style="margin-top:12px">${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl><p class="sm mut" style="margin-top:12px">Simulated transaction. No real funds or assets moved.</p><div class="row noprint" style="margin-top:16px"><button class="btn o" data-a="print">Print or save PDF</button><a class="btn q" href="#/home">Back to home</a></div></div>`}
+
+/* Trade flow */
+const TR=['buy','sell','swap','deposit','withdraw'],LBL={buy:'Buy',sell:'Sell',swap:'Swap',deposit:'Deposit',withdraw:'Withdraw'};
+let T={};const newT=(m,p)=>({m,a:A(p)?p:'BTC',b:p==='USDT'?'BTC':'USDT',amt:'',addr:'',step:'form',err:'',busy:false,tx:null,vs:''});
+const ord=()=>{const n=parseFloat(T.amt)||0;return T.m==='buy'?{t:'buy',a:T.a,ngn:n}:T.m==='sell'?{t:'sell',a:T.a,qty:n}:T.m==='swap'?{t:'swap',from:T.a,to:T.b,qty:n}:{t:T.m,a:T.a,qty:n,addr:T.addr}};
+const short=x=>x.length>18?x.slice(0,8)+'…'+x.slice(-6):x;
+const mx=()=>{const d=A(T.a).d,x=T.m==='withdraw'?Math.max(0,S.h[T.a]-NF[T.a]):S.h[T.a];return flo(x,d).toFixed(d).replace(/\.?0+$/,'')||'0'};
+const needV=()=>!!S.set.bioTx||(T.m==='withdraw'&&SEC.on.hold&&quote(ord()).val>=WLIM);
+const vmsg=()=>S.set.bioTx?'<b>Biometric transactions is on.</b> Verify to continue.':`<b>Withdrawal protection.</b> This withdrawal is worth over ₦${WLIM.toLocaleString()}, so the concept asks for an extra check.`;
+function rowsH(o){const k=quote(o),a=A(T.a),b=A(T.b);let r;
+  if(T.m==='deposit')r=[['You receive',`${fq(o.qty,a.d)} ${T.a}`],['Value (simulated)',ngn(k.val)],['Network fee','None'],['Credited to','Your crypto wallet']];
+  else if(T.m==='withdraw')r=[['You send',`${fq(o.qty,a.d)} ${T.a}`],['To address',short(o.addr)],['Network fee',`${fq(k.nf,a.d)} ${T.a} (${ngn(k.fee)})`],['Total debited',`${fq(o.qty+k.nf,a.d)} ${T.a}`],['Value (simulated)',ngn(k.val)]];
+  else r=[T.m==='buy'?['You pay',ngn(o.ngn)]:['You send',`${fq(o.qty,a.d)} ${T.a}`],['You receive',T.m==='buy'?`${fq(k.qty,a.d)} ${T.a}`:T.m==='sell'?ngn(k.delta):`${fq(k.toQty,b.d)} ${T.b}`],['Rate (simulated)',T.m==='swap'?`1 ${T.a} = ${fq(k.rate,b.d)} ${T.b}`:`1 ${T.a} = ${ngn(k.rate)}`],['Fee',ngn(k.fee)]];
+  return`<dl>${r.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`}
+const opts=(sel,skip)=>ASSETS.filter(a=>a.id!==skip).map(a=>`<option value="${a.id}"${a.id===sel?' selected':''}>${a.name} (${a.id})</option>`).join('');
+function trade(){const L=LBL[T.m],l=L.toLowerCase(),a=A(T.a);
+if(T.step==='done')return`<div class="stack" style="max-width:460px"><h1>${L} receipt</h1>${receipt(T.tx)}</div>`;
+if(T.step==='review'){const nv=needV();return`<div class="stack" style="max-width:460px"><h1>Review ${l}</h1><div class="card p stack">${rowsH(ord())}
+${nv?`<div class="p" style="background:var(--brs);border-radius:12px"><p class="sm">${vmsg()}</p><button class="btn o s" style="margin-top:12px" data-a="verify" ${T.vs?'disabled':''}>${T.vs==='scan'?'Scanning…':T.vs==='ok'?'Verified ✓':'Verify (simulated biometric)'}</button></div>`:''}
+<p class="sm mut">Demo only: confirming simulates a bank-verified step. No real funds move.</p><button class="btn w" data-a="confirm" ${T.busy||(nv&&T.vs!=='ok')?'disabled':''}>${T.busy?'Verifying…':'Confirm '+l}</button><button class="btn q w" data-a="edit" ${T.busy?'disabled':''}>Edit order</button></div></div>`}
+const chips=T.m==='buy'?[1e4,5e4,1e5].map(v=>`<button class="btn q s" data-a="chip" data-v="${v}">₦${v.toLocaleString()}</button>`).join(''):T.m==='deposit'?'':'<button class="btn q s" data-a="max">Use max</button>';
+const hint=T.m==='buy'?'Naira balance: '+ngn(S.ngn):T.m==='deposit'?'Enter the amount to simulate receiving.':`Available: ${fq(S.h[T.a],a.d)} ${T.a}`;
+return`<div class="stack" style="max-width:460px"><h1>${L}</h1><div class="card p stack"><div><label for="sa">${T.m==='swap'?'From':'Asset'}</label><select id="sa" data-s="a">${opts(T.a)}</select></div>
+${T.m==='deposit'?`<div><div class="sm mut">Your deposit address (demo only, not a real wallet)</div><div class="row" style="margin-top:4px"><code style="flex:1;min-width:0;word-break:break-all;font-size:13px;background:var(--i0);padding:10px;border-radius:10px">${addrOf(T.a)}</code><button class="btn o s" data-a="copy" data-v="${addrOf(T.a)}">Copy</button></div></div>`:''}
+${T.m==='withdraw'?`<div><label for="addr">Destination wallet address</label><input id="addr" autocomplete="off" spellcheck="false" placeholder="Paste a wallet address" value="${T.addr}"><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn q s" data-a="demoaddr">Use sample address</button>${S.bene.map((b,i)=>b.asset===T.a?`<button class="btn q s" data-a="usebene" data-v="${i}">${b.name}</button>`:'').join('')}</div></div>`:''}
+<p class="sm mut">${hint}</p>
+<div><label for="amt">${T.m==='buy'?'Amount in NGN':'Amount in '+T.a}</label><input id="amt" inputmode="decimal" placeholder="0.00" autocomplete="off" value="${T.amt}"><p id="err" role="alert" class="r sm" style="margin-top:4px"></p></div>
+${T.m==='withdraw'?`<p class="sm mut">Network fee: ${fq(NF[T.a],a.d)} ${T.a}</p>`:''}
+${chips||T.m==='swap'?`<div class="row" style="flex-wrap:wrap;gap:8px">${chips}${T.m==='swap'?'<button class="btn o s" data-a="flip">⇅ Flip assets</button>':''}</div>`:''}
+${T.m==='swap'?`<div><label for="sb">To</label><select id="sb" data-s="b">${opts(T.b,T.a)}</select></div>`:''}
+${T.err?`<p role="alert" class="r sm">${T.err}</p>`:''}<div id="prev"></div><button class="btn w" id="rev" data-a="review" disabled>Review ${l}</button></div></div>`}
+function prev(){const o=ord(),p=T.amt===''?'':validate(o);$('#err').textContent=p;$('#prev').innerHTML=T.amt!==''&&!p?rowsH(o):'';$('#rev').disabled=T.amt===''||!!p}
+
+/* Onboarding */
+let OB=0;
+const SL=[['Buy with naira','Turn your naira balance into Bitcoin, Ethereum, USDT or TRON in a few taps, without leaving your banking app.','<path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/>'],['See everything in one place','One portfolio shows every asset, its value in naira and how it moved today.','<path d="M12 3v9h9a9 9 0 11-9-9z"/>'],['Swap, sell and send','Swap between assets, sell back to naira, or move assets in and out of your wallet.','<path d="M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4m4 4H7"/>'],['Protected by design','Confirmation steps, alerts and withdrawal protection are proposed to keep every move deliberate.','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>']];
+function onboarding(){const s=SL[OB],last=OB===SL.length-1;
+return`<div class="wel" style="place-items:center"><section class="wr" style="margin:auto;text-align:center;align-items:center"><div class="ic" style="width:88px;height:88px;background:var(--brs);color:var(--brd)">${ic(s[2]).replace('width="20" height="20"','width="40" height="40"')}</div><h1>${s[0]}</h1><p class="mut" style="max-width:360px">${s[1]}</p>
+<div class="row" role="group" aria-label="Slides" style="justify-content:center">${SL.map((_,i)=>`<button class="dot" aria-label="Slide ${i+1}" aria-current="${i===OB}" data-a="obd" data-v="${i}"></button>`).join('')}</div>
+<div class="row" style="width:100%"><button class="btn q f1" data-a="obb" ${OB?'':'disabled'}>Back</button><button class="btn f1" data-a="obn">${last?'Get started':'Next'}</button></div>${last?'':'<button class="btn q s" data-a="obs">Skip intro</button>'}<p class="disc">${DISC}</p></section></div>`}
+
+/* History */
+let H={type:'all',per:0,open:null};
+function historyView(){const c=S.tx.find(t=>t.ref===H.open);
+if(c)return`<div class="stack"><button class="btn q s" data-a="hb">← All transactions</button><h1>Transaction details</h1>${receipt(c)}</div>`;
+const l=S.tx.filter(t=>(H.type==='all'||t.type===H.type)&&(!H.per||Date.now()-t.ts<=H.per*864e5));
+return`<div class="stack"><h1>Transaction history</h1><div class="row" style="flex-wrap:wrap;gap:8px" role="group" aria-label="Filter">${['all','buy','sell','swap','deposit','withdraw'].map(t=>`<button class="btn ${H.type===t?'':'q'} s" aria-pressed="${H.type===t}" data-a="ht" data-v="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
+<select aria-label="Period" data-s="per" style="width:auto;margin:0;height:36px">${[[0,'All time'],[1,'Today'],[7,'7 days'],[30,'30 days']].map(p=>`<option value="${p[0]}"${H.per===p[0]?' selected':''}>${p[1]}</option>`).join('')}</select></div>
+<div class="card">${l.length?`<div class="lst">${l.map(t=>`<button class="li" data-a="ho" data-v="${t.ref}"><div class="f1"><div class="b">${txTitle(t)}</div><div class="sm mut">${when(t.ts)} · ${t.ref}</div></div><div class="rt sm"><div class="b">${fq(t.qty,A(t.a).d)} ${t.a}</div><div class="mut">${ngn(t.val)}</div></div></button>`).join('')}</div>`:`<p class="sm mut rt" style="text-align:center;padding:40px 20px">${S.tx.length?'No transactions match these filters.':'No transactions yet. Buy, sell or swap to see activity here.'}</p>`}</div></div>`}
+
+/* Security */
+let SEC={on:{confirm:1,twofa:1,alerts:1,hold:1,monitor:1},dev:['iPhone 15 · Lagos (this device)','Chrome on Windows · Abuja'],bio:'',scan:'',reset:false};
+function security(){const it=[['confirm','Transaction confirmation','Every buy, sell and swap needs an explicit review and confirmation step.'],['twofa','Two-factor authentication','A second factor, such as an in-app approval, before higher-value transactions.'],['alerts','Transaction alerts','Instant push and SMS alerts for every digital asset movement.'],['hold','Withdrawal protection','A cooling-off hold on first-time or unusually large withdrawals.'],['monitor','Account activity monitoring','Fraud and suspicious-transaction detection concept based on account behaviour.']];
+return`<div class="stack" style="max-width:680px"><div><h1>Security centre</h1><p class="sm mut" style="margin-top:4px">Proposed safeguards for a bank-integrated crypto service. These are concepts, not claims about any existing Access Bank feature.</p></div>
+<div class="card lst">${it.map(i=>`<div class="li" style="align-items:flex-start;cursor:default"><div class="f1"><div class="b">${i[1]}</div><div class="sm mut">${i[2]}</div></div><button class="sw" role="switch" aria-label="${i[1]}" aria-checked="${!!SEC.on[i[0]]}" data-a="tg" data-v="${i[0]}"><i></i></button></div>`).join('')}</div>
+<div class="card p stack"><h2>Biometric verification (simulated)</h2><button class="btn o" data-a="bio2" ${SEC.bio==='scan'?'disabled':''}>${SEC.bio==='scan'?'Scanning…':'Try biometric check'}</button>${SEC.bio==='ok'?'<p role="status" class="g sm">Verified in demo. No biometric data is captured.</p>':''}</div>
+<div class="card p stack"><h2>Device management</h2>${SEC.dev.length?SEC.dev.map((d,i)=>`<div class="row sp sm"><span>${d}</span>${i?`<button class="btn q s" data-a="dr" data-v="${d}">Remove</button>`:''}</div>`).join(''):'<p class="sm mut">No other devices are signed in.</p>'}</div>
+<div class="card p stack"><h2>Suspicious activity detection</h2><button class="btn o" data-a="scan">Run demo scan</button>${SEC.scan?`<p role="status" class="sm mut">${SEC.scan}</p>`:''}</div>
+<div class="card p stack"><h2>Demo data</h2><p class="sm mut">Restore the starting balances and clear all simulated transactions.</p>${SEC.reset?'<div class="row"><button class="btn" data-a="rs1">Yes, reset</button><button class="btn q" data-a="rs2">Cancel</button></div>':'<div class="row"><button class="btn o" data-a="rs0">Reset demo data</button><button class="btn q" data-a="replay">Replay intro</button></div>'}</div></div>`}
+
+/* ---------- Router and events ---------- */
+let R='home',P='',lastKey='',PRE=null,SC='scan',QA='BTC',SHOWD=false,SUPM='',RK='';
+const loc=()=>{const[r,p]=location.hash.replace(/^#\//,'').split('/');R=r||'home';P=p||''};
+const TABS=['home','menu','scan','support','profile'];
+const TITLE={crypto:'Crypto wallet',portfolio:'Assets',market:'Market',history:'Transactions',security:'Security centre',limits:'Transaction limits',beneficiaries:'Saved addresses'};
+function bindCar(){document.querySelectorAll('.car').forEach(c=>{c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/(c.clientWidth||1));c.parentElement.querySelectorAll('[data-ci]').forEach(x=>{if(x.dataset.ci==='n')x.textContent=(i+1)+'/'+c.children.length;else x.setAttribute('aria-current',String(+x.dataset.ci===i))})},{passive:true})})}
+function render(){
+  const app=$('#app');document.documentElement.dataset.theme=th();
+  if(!S.authed){app.innerHTML=welcome();return}
+  if(!S.onboarded){app.innerHTML=`<div class="phone"><div class="scr">${onboarding()}</div></div>`;return}
+  const key=R+'/'+P,old=app.querySelector('#scr'),st=old?old.scrollTop:0;
+  if(key!==lastKey){lastKey=key;if(TR.includes(R)){T=newT(R,P);if(PRE){Object.assign(T,PRE);PRE=null}}H.open=null}
+  if(TABS.includes(R)){
+    app.innerHTML=`<div class="phone"><div class="scr" id="scr">${({home:homeV,menu:menuV,scan:scanV,support:supportV,profile:profileV})[R]()}</div>${tabbar()}</div>`;bindCar()
+  }else{
+    let body,title,bk='back';
+    if(TR.includes(R)){body=trade();title=T.step==='done'?'Receipt':LBL[T.m]+(T.step==='review'?' · Review':'');bk=T.step==='review'?'edit':T.step==='done'?'':'back'}
+    else if(R==='asset'){body=asset(P);title=A(P)?A(P).name:'Asset'}
+    else{const f={crypto:hub,portfolio,market,history:historyView,security,limits:limitsV,beneficiaries:beneV}[R];body=f?f():'<div class="card p">We couldn\'t find that page.</div>';title=TITLE[R]||'Not found';if(R==='history'&&H.open){title='Transaction details';bk='hb'}}
+    app.innerHTML=`<div class="phone"><header class="appbar"><button class="bk" data-a="${bk||'back'}" aria-label="Back" ${bk?'':'hidden'}>${ic('<path d="M15 5l-7 7 7 7"/>')}</button><h1>${title}</h1></header><div class="scr sub" id="scr"><div class="body">${body}<p class="disc">${DISC}</p></div></div></div>`;
+    if($('#amt'))prev();
+  }
+  const ne=$('#scr');if(ne&&key===RK)ne.scrollTop=st;RK=key;
+}
+// Own navigation stack: does not depend on browser history, which some viewers block
+let STACK=[],prevH=location.hash;
+addEventListener('hashchange',()=>{const n=location.hash;if(prevH&&prevH!==n&&S.authed){STACK.push(prevH);if(STACK.length>50)STACK.shift()}prevH=n;loc();render()});
+const goto=h=>{location.hash=h;loc();render()};
+const login=()=>{S.authed=true;save();goto('#/home')};
+document.addEventListener('submit',e=>{if(e.target.dataset.form!=='login')return;e.preventDefault();
+  if($('#pin').value!==DEMO_PIN){$('#perr').textContent='Use the demo PIN 1234. Do not enter a real PIN.';return}
+  $('#go').disabled=true;$('#go').textContent='Signing in…';setTimeout(login,700)});
+document.addEventListener('input',e=>{if(e.target.id==='amt'){const c=e.target.value.replace(/[^\d.]/g,'');if(c!==e.target.value)e.target.value=c;T.amt=c;prev()}else if(e.target.id==='addr'){const c=e.target.value.replace(/\s/g,'');if(c!==e.target.value)e.target.value=c;T.addr=c;prev()}});
+document.addEventListener('change',e=>{const s=e.target.dataset.s;if(!s)return;
+  if(s==='per')H.per=+e.target.value;else if(s==='qa')QA=e.target.value;else if(s==='a'){T.a=e.target.value;if(T.a===T.b)T.b=ASSETS.find(a=>a.id!==T.a).id;T.amt=''}else T.b=e.target.value;render()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const v=t.dataset.v;
+  switch(t.dataset.a){
+    case'bio':t.disabled=true;t.textContent='Verifying…';setTimeout(login,900);return;
+    case'logout':S.authed=false;save();break;
+    case'print':print();return;
+    case'chip':T.amt=v;break;
+    case'max':T.amt=mx();break;
+    case'flip':{const x=T.a;T.a=T.b;T.b=x;T.amt='';break}
+    case'review':T.err='';T.vs='';T.step='review';break;
+    case'edit':T.step='form';break;
+    case'confirm':T.busy=true;render();setTimeout(()=>{const r=exec(ord());T.busy=false;if(r.e){T.err=r.e;T.step='form'}else{T.tx=r.tx;T.step='done'}render()},900);return;
+    case'verify':T.vs='scan';render();setTimeout(()=>{T.vs='ok';render()},1100);return;
+    case'demoaddr':T.addr=addrOf(T.a);break;
+    case'usebene':T.addr=S.bene[+v].addr;break;
+    case'copy':try{navigator.clipboard.writeText(v)}catch(x){}t.textContent='Copied';return;
+    case'obn':if(OB===SL.length-1){S.onboarded=true;OB=0;save();goto('#/home');return}else OB++;break;
+    case'obb':OB=Math.max(0,OB-1);break;case'obd':OB=+v;break;
+    case'obs':S.onboarded=true;OB=0;save();goto('#/home');return;
+    case'replay':S.onboarded=false;OB=0;save();break;
+    case'back':{const h=STACK.pop()||'#/home';if(h!==location.hash){prevH=h;location.hash=h}loc();render();return}
+    case'ht':H.type=v;break;case'ho':H.open=v;break;case'hb':H.open=null;break;
+    case'tg':SEC.on[v]=SEC.on[v]?0:1;break;
+    case'dr':SEC.dev=SEC.dev.filter(d=>d!==v);break;
+    case'bio2':SEC.bio='scan';render();setTimeout(()=>{SEC.bio='ok';render()},1200);return;
+    case'scan':SEC.scan='Demo scan complete: no unusual activity found across your simulated transactions.';break;
+    case'rs0':SEC.reset=true;break;case'rs2':SEC.reset=false;break;
+    case'rs1':S={...seed(),authed:true,onboarded:true,theme:S.theme,set:S.set};SEC.reset=false;save();break;
+    case'thm':S.theme=v;save();break;
+    case'tgs':S.set[v]=S.set[v]?0:1;save();break;
+    case'addngn':S.ngn+=500000;save();render();toast('₦500,000 demo naira added');return;
+    case'showd':SHOWD=!SHOWD;break;
+    case'sm':SC=v;break;
+    case'srun':PRE={addr:addrOf('ETH')};goto('#/withdraw/ETH');toast('Scanned a sample wallet address');return;
+    case'sup':{const m=$('#smsg').value.trim();if(!m){$('#serr').textContent='Write a message first.';return}SUPM='ACX-SUP-'+Math.random().toString(36).slice(2,7).toUpperCase();break}
+    case'sup2':SUPM='';break;
+    case'savelimit':{const n=parseInt($('#lim').value,10);if(!(n>=1e4&&n<=1e9)){$('#lerr').textContent='Enter an amount between ₦10,000 and ₦1,000,000,000.';return}S.set.limit=n;save();render();toast('Daily limit updated');return}
+    case'addbene':{const n=$('#bn').value.trim(),a=$('#bs').value,ad=$('#ba').value.replace(/\s/g,'');let er='';
+      if(!n)er='Give this address a name.';else if(!/^[A-Za-z0-9]{20,64}$/.test(ad))er='Enter a valid wallet address (20–64 letters and numbers).';else if(S.bene.length>=10)er='You can save up to 10 addresses.';
+      if(er){$('#be').textContent=er;return}S.bene.push({name:n,asset:a,addr:ad});save();render();toast('Address saved');return}
+    case'rmbene':S.bene.splice(+v,1);save();break;
+  }
+  render();
+});
+setInterval(()=>{ASSETS.forEach(a=>{S.p[a.id]=a.id==='USDT'?S.o.USDT*(1+(Math.random()-.5)*4e-4):Math.max(a.usd*USD*.5,S.p[a.id]*(1+(Math.random()-.5)*.004))});save();
+  if(S.authed&&S.onboarded&&['crypto','portfolio','market','asset'].includes(R))render()},4000);
+loc();render();
+</script>
+</body>
+</html>
